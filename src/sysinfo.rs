@@ -155,7 +155,7 @@ mod tests {
         for kind in kinds {
             let result = get_computer_name(kind);
             let name = result.unwrap();
-            println!("{kind:?}: {name:?}");
+            println!("{:?}: {:?}", kind, name);
         }
     }
 }

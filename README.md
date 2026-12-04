@@ -52,7 +52,7 @@ of what it actually does.
 
 ### Minimum Rust version policy
 
-This crate's minimum supported `rustc` version is `1.85.0`.
+This crate's minimum supported `rustc` version is `1.85`.
 
 The current policy is that the minimum Rust version required to use this crate
 can be increased in non-breaking version updates. For example, if `crate 1.0`

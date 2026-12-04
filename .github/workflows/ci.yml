@@ -39,7 +39,7 @@ jobs:
         include:
         - build: pinned
           os: windows-latest
-          rust: 1.85.0
+          rust: "1.85"
         - build: stable
           os: windows-latest
           rust: stable

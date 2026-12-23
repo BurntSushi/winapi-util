@@ -29,6 +29,10 @@ permissions:
   # to fetch code (actions/checkout)
   contents: read
 
+env:
+  # Override the resolver setting in `.cargo/config.toml`.
+  CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: allow
+
 jobs:
   test:
     name: test
@@ -39,7 +43,7 @@ jobs:
         include:
         - build: pinned
           os: windows-latest
-          rust: 1.72.0
+          rust: "1.56"
         - build: stable
           os: windows-latest
           rust: stable
@@ -61,6 +65,11 @@ jobs:
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+    - name: Generate lockfile
+      run: cargo generate-lockfile
+      env:
+        # Prefer compatible dependencies for `pinned`.
+        CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS: ${{ matrix.build == 'pinned' && 'fallback' || env.CARGO_RESOLVER_INCOMPATIBLE_RUST_VERSIONS }}
     - name: Install Rust
       uses: dtolnay/rust-toolchain@master
       with:

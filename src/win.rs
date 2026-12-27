@@ -163,13 +163,23 @@ impl HandleRef {
     }
 
     /// Return this handle as a standard `File` reference.
+    ///
+    /// Reading, writing and seeking can use the standard library's trait
+    /// implementations for `&File`. A mutable owning `File` is not exposed:
+    /// moving it out would let safe code close the borrowed handle.
+    ///
+    /// ```compile_fail
+    /// use std::fs::File;
+    /// use winapi_util::HandleRef;
+    ///
+    /// let owner = File::open("Cargo.toml").unwrap();
+    /// let replacement = owner.try_clone().unwrap();
+    /// let mut borrowed = HandleRef::from_file(&owner);
+    /// let extracted =
+    ///     std::mem::replace(borrowed.as_file_mut(), replacement);
+    /// ```
     pub fn as_file(&self) -> &File {
         (self.0).0.as_ref().unwrap()
-    }
-
-    /// Return this handle as a standard `File` mutable reference.
-    pub fn as_file_mut(&mut self) -> &mut File {
-        (self.0).0.as_mut().unwrap()
     }
 }
 

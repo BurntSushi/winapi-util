@@ -164,9 +164,23 @@ impl HandleRef {
 
     /// Return this handle as a standard `File` reference.
     ///
-    /// Reading, writing and seeking can use the standard library's trait
-    /// implementations for `&File`. A mutable owning `File` is not exposed:
-    /// moving it out would let safe code close the borrowed handle.
+    /// To read, write or seek, bind the shared `&File` to a mutable variable.
+    /// Keep the original owner alive while using the borrowed handle.
+    ///
+    /// ```no_run
+    /// use std::{fs::File, io::Read};
+    /// use winapi_util::HandleRef;
+    ///
+    /// let owner = File::open("Cargo.toml")?;
+    /// let borrowed = HandleRef::from_file(&owner);
+    /// let mut reader = borrowed.as_file();
+    /// reader.read_exact(&mut [0; 1])?;
+    /// # Ok::<(), std::io::Error>(())
+    /// ```
+    ///
+    /// Only an owned [`Handle`] provides [`Handle::as_file_mut`]. Returning
+    /// `&mut File` here would let callers move the file out and close the
+    /// borrowed handle.
     ///
     /// ```compile_fail
     /// use std::fs::File;
